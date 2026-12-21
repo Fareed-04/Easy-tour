@@ -741,9 +741,11 @@
   async function openPublish() {
     settings = await api("GET", "/api/settings");
     const pub = settings.publish || {};
-    $("pubTarget").textContent = pub.target === "r2"
+    $("pubTarget").textContent = pub.target === "vercel"
+      ? "Puts the tour online as its own Vercel site. Publishing again updates the same link."
+      : pub.target === "r2"
       ? `Uploads to your Cloudflare R2 bucket "${(pub.r2 || {}).bucket || "?"}". Each publish is a new version; the link never changes.`
-      : `Saves a website folder in ${pub.folder}. Change this to Cloudflare R2 in Settings to get a public link.`;
+      : `Saves a website folder in ${pub.folder}. Choose Vercel or Cloudflare R2 in Settings to get a public link.`;
     showPublished();
     $("publishDialog").showModal();
   }
@@ -789,6 +791,8 @@
     const r2 = p.r2 || {};
     $("sAcc").value = r2.account || ""; $("sBucket").value = r2.bucket || ""; $("sKey").value = r2.key || "";
     $("sSecret").value = r2.secret || ""; $("sBase").value = r2.publicBase || "";
+    const vc = p.vercel || {};
+    $("sVToken").value = vc.token || ""; $("sVTeam").value = vc.team || "";
     $("lanInfo").textContent = `Phones on your Wi-Fi reach Easy Tour at ${settings.lanUrl}. If the phone can't open it, allow Python through Windows Firewall for private networks.`;
     setPubTarget(pubTarget);
     renderAi();
@@ -797,7 +801,7 @@
   function setPubTarget(t) {
     pubTarget = t;
     for (const b of $$(".seg.pubtarget button")) b.classList.toggle("on", b.dataset.t === t);
-    $("fFolder").hidden = t !== "folder"; $("fR2").hidden = t !== "r2";
+    $("fFolder").hidden = t !== "folder"; $("fR2").hidden = t !== "r2"; $("fVercel").hidden = t !== "vercel";
   }
   for (const b of $$(".seg.pubtarget button")) b.addEventListener("click", () => setPubTarget(b.dataset.t));
   async function renderAi() {
@@ -833,7 +837,8 @@
   $("settingsCancel").addEventListener("click", () => $("settingsDialog").close());
   $("settingsSave").addEventListener("click", async () => {
     await api("PUT", "/api/settings", { publish: { target: pubTarget, folder: $("sFolder").value,
-      r2: { account: $("sAcc").value, bucket: $("sBucket").value, key: $("sKey").value, secret: $("sSecret").value, publicBase: $("sBase").value } } });
+      r2: { account: $("sAcc").value, bucket: $("sBucket").value, key: $("sKey").value, secret: $("sSecret").value, publicBase: $("sBase").value },
+      vercel: { token: $("sVToken").value, team: $("sVTeam").value } } });
     $("settingsDialog").close(); toast("Settings saved.");
   });
 

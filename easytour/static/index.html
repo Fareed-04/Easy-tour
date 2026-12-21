@@ -381,6 +381,7 @@
         <div class="seg pubtarget" role="radiogroup" aria-label="Publish to">
           <button type="button" data-t="folder" role="radio">A folder on this computer</button>
           <button type="button" data-t="r2" role="radio">Cloudflare R2</button>
+          <button type="button" data-t="vercel" role="radio">Vercel</button>
         </div>
         <label class="field" id="fFolder"><span>Folder</span><input id="sFolder"></label>
         <div id="fR2" hidden>
@@ -392,6 +393,11 @@
           </div>
           <label class="field"><span>Public address of the bucket</span><input id="sBase" placeholder="https://tours.example.com"></label>
           <p class="muted small">Your keys stay on this computer in data/settings.json.</p>
+        </div>
+        <div id="fVercel" hidden>
+          <label class="field"><span>Vercel token</span><input id="sVToken" type="password" autocomplete="off"></label>
+          <label class="field"><span>Team ID (only for a team account)</span><input id="sVTeam" autocomplete="off" placeholder="team_…"></label>
+          <p class="muted small">Make a token at vercel.com/account/tokens. Each tour becomes its own site at tour-name.vercel.app. The token stays on this computer in data/settings.json.</p>
         </div>
         <h3>Phone capture</h3>
         <p class="muted small" id="lanInfo"></p>

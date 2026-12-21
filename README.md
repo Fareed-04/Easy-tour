@@ -30,7 +30,11 @@ You can also add a finished 360° photo from a 360 camera.
 4. **Info point** adds a note in the room. **Blur** hides a face, a screen or a number plate. **Set opening view** picks where visitors look first.
 5. **Look** tab: automatic colour, brightness, warmth, a colour style (LUT), face blur and a logo over the tripod spot. **Match all rooms** gives every room the same look.
 6. **Design** picks the tour's colours, font and corners. **Floor plan** puts each room on your plan.
-7. **Share**: publish to a folder or to Cloudflare R2, or download a zip. The zip's `index.html` also works offline.
+7. **Share**: publish to Vercel, Cloudflare R2 or a folder, or download a zip. The zip's `index.html` also works offline.
+
+### Publishing to Vercel
+
+The editor runs on your PC. Only finished tours go online. In Settings → Publishing, choose **Vercel** and paste a token from vercel.com/account/tokens. Each tour becomes its own site, `tour-<name>.vercel.app`, and publishing again updates the same link. Don't connect this GitHub repo to Vercel: the editor can't run there.
 
 ## Taking photos that join well
 

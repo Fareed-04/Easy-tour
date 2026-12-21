@@ -1220,6 +1220,9 @@ def get_settings():
     r2 = (s.get("publish") or {}).get("r2") or {}
     if r2.get("secret"):
         r2["secret"] = "••••••••"
+    vc = (s.get("publish") or {}).get("vercel") or {}
+    if vc.get("token"):
+        vc["token"] = "••••••••"
     s["lanUrl"] = f"https://{capture.lan_ip()}:{LAN_PORT}"
     return jsonify(s)
 
@@ -1230,7 +1233,7 @@ def put_settings():
     s = _settings()
     pub = body.get("publish") or {}
     cur = s.setdefault("publish", {})
-    if pub.get("target") in ("folder", "r2"):
+    if pub.get("target") in ("folder", "r2", "vercel"):
         cur["target"] = pub["target"]
     if isinstance(pub.get("folder"), str) and pub["folder"].strip():
         cur["folder"] = pub["folder"].strip()
@@ -1241,6 +1244,12 @@ def put_settings():
                 r2[k] = str(pub["r2"][k]).strip()
         if pub["r2"].get("secret") and "•" not in pub["r2"]["secret"]:
             r2["secret"] = str(pub["r2"]["secret"]).strip()
+    if isinstance(pub.get("vercel"), dict):
+        vc = cur.setdefault("vercel", {})
+        if "team" in pub["vercel"]:
+            vc["team"] = str(pub["vercel"]["team"]).strip()
+        if pub["vercel"].get("token") and "•" not in pub["vercel"]["token"]:
+            vc["token"] = str(pub["vercel"]["token"]).strip()
     os.makedirs(HOME, exist_ok=True)
     with open(_path("settings.json"), "w", encoding="utf-8") as f:
         json.dump(s, f, indent=1)
@@ -1415,6 +1424,8 @@ def publish_tour(tid):
         r2 = cfg.get("r2") or {}
         if not all(r2.get(k) for k in ("account", "key", "secret", "bucket", "publicBase")):
             return _err("Fill in your Cloudflare R2 details in Settings first.")
+    if cfg.get("target") == "vercel" and not (cfg.get("vercel") or {}).get("token"):
+        return _err("Paste your Vercel token in Settings first.")
     slug = (tour.get("published") or {}).get("slug") or publishing.slugify(tour["name"]) + "-" + tid[:4]
     _set_tour_job(tid, "publish", status="working", message="Preparing")
     threading.Thread(target=_run_publish, args=(tid, slug, cfg), daemon=True).start()
@@ -1423,6 +1434,20 @@ def publish_tour(tid):
 
 def _run_publish(tid, slug, cfg):
     try:
+        if cfg.get("target") == "vercel":
+            vc = cfg["vercel"]
+            prog = lambda p, m: _set_tour_job(tid, "publish", status="working", message=m)
+            with tempfile.TemporaryDirectory() as tmp:
+                _build_site(tid, tmp, embed=False)
+                res = publishing.VercelTarget(vc["token"], vc.get("team", "")).deploy(
+                    tmp, publishing.vercel_project_name(slug), progress=prog)
+            with _lock:
+                tour = _load(tid)
+                n = int((tour.get("published") or {}).get("version") or 0) + 1
+                tour["published"] = {"slug": slug, "url": res["url"], "version": n, "at": time.time(), "target": "vercel"}
+                _save(tour)
+            _set_tour_job(tid, "publish", status="ready", message=f"Live at {res['url']}")
+            return
         if cfg.get("target") == "r2":
             r2 = cfg["r2"]
             target = publishing.R2Target(r2["account"], r2["key"], r2["secret"], r2["bucket"], r2["publicBase"])

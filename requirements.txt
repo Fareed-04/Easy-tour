@@ -1,0 +1,10 @@
+flask>=3.0
+opencv-python>=4.10
+numpy>=1.26
+scipy>=1.11
+pillow>=10.0
+pillow-heif>=0.16
+qrcode>=7.4
+cryptography>=42
+pyspellchecker>=0.8
+boto3>=1.34

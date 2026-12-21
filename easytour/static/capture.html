@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1012">
+<title>Easy Tour capture</title>
+<link rel="stylesheet" href="/static/capture.css">
+</head>
+<body>
+<section id="start" class="screen">
+  <div class="start-inner">
+    <p class="eyebrow" id="tourName"></p>
+    <h1>Capture a room</h1>
+    <label class="field">Room name<input id="roomName" placeholder="e.g. Living room" maxlength="60"></label>
+    <fieldset class="choice">
+      <legend>Lens</legend>
+      <label><input type="radio" name="lens" value="ultrawide" checked> 0.5× wide <small>fewer shots, small rooms</small></label>
+      <label><input type="radio" name="lens" value="main"> 1× <small>sharpest, large halls</small></label>
+    </fieldset>
+    <label class="field" id="camRow" hidden>Camera<select id="camSelect"></select></label>
+    <div class="ar-row" id="arRow" hidden>
+      <label class="switch-row"><input type="checkbox" id="useAR" checked> Use AR pivot lock <small>keeps the lens on one spot</small></label>
+    </div>
+    <ol class="steps">
+      <li>Stand in the middle of the room. Hold the phone upright at chest height.</li>
+      <li>Turn on the spot, keeping the phone over the same point. Point the circle at each dot. The photo takes itself.</li>
+      <li>Keep people out of the shot until you finish.</li>
+    </ol>
+    <button class="go" id="begin" type="button">Start</button>
+    <p class="note" id="startNote"></p>
+  </div>
+</section>
+
+<section id="shoot" class="screen" hidden>
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="overlay"></canvas>
+  <div class="hud top">
+    <span id="count">0 / 0</span>
+    <span id="status">Point at the next dot</span>
+  </div>
+  <div class="pivot" id="pivot" hidden><div class="bubble" id="bubble"></div><span id="pivotText"></span></div>
+  <div class="warn" id="warn" hidden></div>
+  <div class="hud bottom">
+    <button type="button" id="undo" class="ghost">Retake last</button>
+    <button type="button" id="manual" class="shutter" aria-label="Take photo now"></button>
+    <button type="button" id="finish" class="ghost">Finish</button>
+  </div>
+</section>
+
+<section id="done" class="screen" hidden>
+  <div class="start-inner">
+    <h1 id="doneTitle">Uploading…</h1>
+    <div class="bar"><i id="upBar"></i></div>
+    <p id="doneText"></p>
+    <img id="previewImg" alt="Quick preview of the room" hidden>
+    <p class="note" id="holes"></p>
+    <div class="row2" id="decide" hidden>
+      <button class="ghost big" id="backShoot" type="button">Add more shots</button>
+      <button class="go" id="saveRoom" type="button">Save room</button>
+    </div>
+    <button class="go" id="another" type="button" hidden>Capture another room</button>
+  </div>
+</section>
+<script src="/static/capture.js"></script>
+</body>
+</html>

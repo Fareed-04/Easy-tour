@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Tour</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%231d6b5f%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#/" aria-label="Easy Tour home"><span class="logo" aria-hidden="true"></span>Easy Tour</a>
+  <div class="bar-mid" id="barMid"></div>
+  <div class="bar-right" id="barRight"></div>
+  <button class="icon-btn" id="openSettings" type="button" title="Settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2.2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+  </button>
+</header>
+
+<!-- Home: list of tours -->
+<main id="home" class="page" hidden>
+  <section class="hero">
+    <p class="eyebrow">Virtual tours from your phone</p>
+    <h1>Walk anyone through a place, from a few photos</h1>
+    <p>Photograph each room, guide-shoot it with your phone, or bring in a LiDAR scan. Easy Tour builds a level, seamless 360° room from your real photos and links the rooms into a tour you can share.</p>
+    <button class="btn primary big" id="newTour" type="button">Start a new tour</button>
+    <ul class="ways">
+      <li><b>Photos</b><span>2 or more photos per room</span></li>
+      <li><b>Guided phone capture</b><span>Your phone shows where to point</span></li>
+      <li><b>AI completion</b><span>Fills only what you didn't shoot</span></li>
+      <li><b>LiDAR scan</b><span>Floor plan, dollhouse, measurements</span></li>
+    </ul>
+  </section>
+  <h2 class="section-title" id="toursTitle" hidden>Your tours</h2>
+  <div class="tour-grid" id="tourGrid"></div>
+</main>
+
+<!-- Editor -->
+<main id="editor" class="page editor" hidden>
+  <aside class="rooms-panel">
+    <div class="panel-head">
+      <h2>Rooms</h2>
+      <button class="btn primary" id="addRoom" type="button">+ Add a room</button>
+    </div>
+    <div class="job" id="jobBox" hidden></div>
+    <ol class="room-list" id="roomList"></ol>
+    <div class="empty-rooms" id="emptyRooms">
+      <p><strong>No rooms yet.</strong></p>
+      <p>Click <em>Add a room</em> and pick how you want to make it.</p>
+    </div>
+    <div class="tour-tools">
+      <button class="tool-row" type="button" id="openDesign"><span class="ti">◐</span><span><b>Design</b><small>Colours, logo, layout of the player</small></span></button>
+      <button class="tool-row" type="button" id="openPlan"><span class="ti">▦</span><span><b>Floor plan</b><small>Show where each room is</small></span></button>
+      <button class="tool-row" type="button" id="openPublish"><span class="ti">↗</span><span><b>Share</b><small>Publish a link or download</small></span></button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="viewer" id="viewer"></div>
+    <div class="stage-empty" id="stageEmpty">
+      <div>
+        <h3>Your 360° room will appear here</h3>
+        <p>Add a room to get started.</p>
+      </div>
+    </div>
+    <div class="stage-progress" id="stageProgress" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h3 id="progressTitle">Making your room</h3>
+      <div class="progress"><div id="progressBar"></div></div>
+      <p id="progressMsg"></p>
+    </div>
+    <div class="stage-error" id="stageError" hidden>
+      <h3>We couldn't make this room</h3>
+      <p id="errorMsg"></p>
+      <button class="btn" type="button" id="errorRetake">Try other photos</button>
+    </div>
+    <div class="pick-hint" id="pickHint" hidden><span id="pickText">Click the spot where the door or path to the next room is.</span> <button type="button" class="link" id="cancelPick">Done</button></div>
+
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="tb-group">
+        <button class="tb" type="button" id="addLink" title="Put an arrow here that takes visitors to another room"><span>➜</span>Link a room</button>
+        <button class="tb" type="button" id="addInfo" title="Add a point visitors can click to read about something"><span>i</span>Info point</button>
+        <button class="tb" type="button" id="addBlur" title="Blur a face, a number plate or a photo on the wall"><span>◌</span>Blur</button>
+      </div>
+      <div class="tb-group">
+        <button class="tb" type="button" id="setStart" title="Visitors look this way when the room opens"><span>◎</span>Set opening view</button>
+        <label class="tb switch" title="Shade the parts no photo covered"><input type="checkbox" id="showReal"> Not photographed</label>
+      </div>
+    </div>
+  </section>
+
+  <aside class="details" id="details" hidden>
+    <label class="field">
+      <span>Room name</span>
+      <input id="roomName" maxlength="60">
+    </label>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="room" class="on">Room</button>
+      <button type="button" role="tab" data-tab="look">Look</button>
+      <button type="button" role="tab" data-tab="info">Info</button>
+    </div>
+
+    <section class="tab" data-tab="room">
+      <div class="quality" id="quality" hidden></div>
+      <div class="facts" id="facts"></div>
+      <div class="card note" id="coverNote"></div>
+      <label class="field">
+        <span>Caption <small class="muted">shown under the room name</small></span>
+        <textarea id="caption" rows="2" maxlength="300" placeholder="e.g. Sunny living room with garden view"></textarea>
+        <span class="spell" id="captionSpell"></span>
+      </label>
+      <h3>Links in this room</h3>
+      <ul class="links" id="linkList"></ul>
+      <p class="muted small" id="noLinks">No links yet. Use <em>Link a room</em> and click a doorway. A link back is added for you.</p>
+      <div id="fillBox">
+        <h3>Parts no photo covered</h3>
+        <div class="seg fill" role="radiogroup" aria-label="How to fill areas without photos">
+          <button type="button" data-fill="room" role="radio">Continue walls</button>
+          <button type="button" data-fill="blur" role="radio">Soft blur</button>
+          <button type="button" data-fill="plain" role="radio">Plain grey</button>
+        </div>
+        <p class="muted small">Nothing is invented: walls, ceiling and floor are carried across in their own colours. Furniture is never copied.</p>
+      </div>
+      <div id="aiBox">
+        <h3>AI completion</h3>
+        <div class="seg ai" role="radiogroup" aria-label="AI completion">
+          <button type="button" data-ai="off" role="radio">Off</button>
+          <button type="button" data-ai="gaps" role="radio">Fill the gaps</button>
+          <button type="button" data-ai="full" role="radio">Whole room</button>
+        </div>
+        <p class="muted small" id="aiNote">Fill the gaps keeps every photographed pixel exactly as shot and lets AI draw only what's missing. Visitors see a small "AI" note in these rooms.</p>
+      </div>
+      <div id="lensBox">
+        <h3>Lens used</h3>
+        <div class="seg lens2" role="radiogroup" aria-label="Lens used">
+          <button type="button" data-lens="auto" role="radio">Not sure</button>
+          <button type="button" data-lens="1x" role="radio">1×</button>
+          <button type="button" data-lens="0.5x" role="radio">0.5× wide</button>
+        </div>
+        <p class="muted small">Only matters when your photos don't overlap or carry no camera details.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="isStart"> Visitors start the tour in this room</label>
+      <h3>Photos used</h3>
+      <div class="thumbs" id="photoThumbs"></div>
+      <button class="btn danger subtle" type="button" id="deleteRoom">Delete this room</button>
+    </section>
+
+    <section class="tab" data-tab="look" hidden>
+      <label class="check"><input type="checkbox" id="gAuto" checked> Automatic colour and light <small class="muted">white balance, bright windows tamed</small></label>
+      <div class="slider"><label for="gBright">Brightness</label><input type="range" id="gBright" min="-1" max="1" step="0.05" value="0"><output id="oBright">0</output></div>
+      <div class="slider"><label for="gWarm">Warmth</label><input type="range" id="gWarm" min="-1" max="1" step="0.05" value="0"><output id="oWarm">0</output></div>
+      <div class="slider"><label for="gPunch">Punch</label><input type="range" id="gPunch" min="-1" max="1" step="0.05" value="0"><output id="oPunch">0</output></div>
+      <label class="field"><span>Colour style (.cube file)</span>
+        <div class="row"><select id="gLut"><option value="">None</option></select><button class="btn" type="button" id="lutUpload">Add…</button></div>
+      </label>
+      <h3>Privacy</h3>
+      <label class="check"><input type="checkbox" id="autoFaces"> Blur faces automatically</label>
+      <p class="muted small" id="blurCount">Use <em>Blur</em> under the room to hide anything else.</p>
+      <h3>Floor patch</h3>
+      <label class="check"><input type="checkbox" id="nadirOn"> Put my logo on the floor below the camera</label>
+      <p class="muted small" id="nadirNote">Covers the tripod or your feet. Add a logo in Design first.</p>
+      <div class="row gap">
+        <button class="btn primary" type="button" id="applyLook">Apply to this room</button>
+        <button class="btn" type="button" id="matchRooms" title="Even out brightness between all rooms">Match all rooms</button>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="info" hidden>
+      <p class="muted small">Info points are small (i) buttons visitors click to read more, such as appliance brands, renovation dates or what's included.</p>
+      <ul class="infos" id="infoList"></ul>
+      <button class="btn" type="button" id="addInfo2">+ Add an info point</button>
+    </section>
+  </aside>
+</main>
+
+<!-- Preview: the real player -->
+<div class="preview" id="preview" hidden>
+  <iframe id="previewFrame" title="Tour preview" allow="fullscreen; clipboard-write"></iframe>
+  <button class="btn close-pv" type="button" id="closePreview">Close preview</button>
+</div>
+
+<!-- Add room dialog -->
+<dialog id="addDialog" class="dialog wide">
+  <form method="dialog" id="addForm">
+    <h2>Add a room</h2>
+    <div class="methods" role="radiogroup" aria-label="How to make this room">
+      <button type="button" data-mode="photos" role="radio"><b>Photos</b><span>2 or more photos of the room. Best: 6 to 8 turning on one spot.</span></button>
+      <button type="button" data-mode="guided" role="radio"><b>Guided phone capture</b><span>Your phone shows each shot and takes it when it's lined up.</span></button>
+      <button type="button" data-mode="ai" role="radio"><b>AI completion</b><span>Your photos, with AI drawing only the parts you missed.</span></button>
+      <button type="button" data-mode="scan" role="radio"><b>LiDAR scan</b><span>A zip from the 3D Model Anything iPhone app.</span></button>
+    </div>
+    <button type="button" class="link small-link" id="mode360">I already have a 360° photo</button>
+
+    <div id="paneFiles">
+      <label class="field" id="nameRow">
+        <span>Room name</span>
+        <input id="newRoomName" placeholder="e.g. Living room" maxlength="60">
+      </label>
+      <div class="lens-row" id="aiRow" hidden>
+        <span>What should AI do?</span>
+        <div class="seg aikind" role="radiogroup" aria-label="AI mode">
+          <button type="button" data-ai="gaps" class="on" role="radio">Fill only the gaps</button>
+          <button type="button" data-ai="full" role="radio">Paint the whole room</button>
+        </div>
+      </div>
+      <div class="lens-row" id="lensRow">
+        <span>Which lens did you use?</span>
+        <div class="seg lens" role="radiogroup" aria-label="Lens used">
+          <button type="button" data-lens="auto" class="on" role="radio">Not sure</button>
+          <button type="button" data-lens="1x" role="radio">1×</button>
+          <button type="button" data-lens="0.5x" role="radio">0.5× wide</button>
+        </div>
+      </div>
+      <label class="drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple hidden>
+        <strong id="dropTitle">Drop your photos here</strong>
+        <span id="dropSub">or click to choose them</span>
+      </label>
+      <div class="thumbs pick" id="pickThumbs"></div>
+      <details class="tips" id="tips">
+        <summary>How to take photos that join well</summary>
+        <ol>
+          <li>Stand in the middle of the room and stay on that spot. Turn the phone around itself, not around you.</li>
+          <li>Each photo should share about a third with the one before.</li>
+          <li>Hold the phone upright at chest height. The 0.5× lens needs fewer photos.</li>
+          <li>Add one photo pointing up and one pointing down to close the ceiling and floor.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div id="paneGuided" hidden>
+      <div class="guided">
+        <div class="qr" id="qrBox"><div class="spinner dark"></div></div>
+        <div>
+          <ol class="steps">
+            <li>Connect your phone to the <b>same Wi-Fi</b> as this computer.</li>
+            <li>Scan the code with the phone camera, or type the address below.</li>
+            <li>Your phone warns that the page isn't verified, because it's served from this computer. Tap <b>Advanced</b> then <b>Proceed</b>.</li>
+            <li>Follow the dots. When you save, the room appears here by itself.</li>
+          </ol>
+          <code class="url" id="captureUrl"></code>
+          <p class="muted small" id="captureState"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="paneScan" hidden>
+      <label class="drop" id="dropScan">
+        <input type="file" id="scanInput" accept=".zip,application/zip" hidden>
+        <strong>Drop the scan .zip here</strong>
+        <span id="scanSub">In 3D Model Anything, open the room, tap Share, and send the .zip to this computer.</span>
+      </label>
+      <p class="muted small">You get a measured floor plan, a dollhouse view, and a 360° room at every spot where you took 8 or more photos turning around. Links between those rooms are placed for you.</p>
+    </div>
+
+    <p class="form-error" id="addError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelAdd">Cancel</button>
+      <button class="btn primary" type="button" id="submitAdd" disabled>Make room</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Choose link target -->
+<dialog id="linkDialog" class="dialog small">
+  <form method="dialog">
+    <h2>Where does this lead?</h2>
+    <div class="target-list" id="targetList"></div>
+    <label class="check"><input type="checkbox" id="returnLink" checked> Also add a way back</label>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelLink">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="newTourDialog" class="dialog small">
+  <form method="dialog" id="newTourForm">
+    <h2>Name your tour</h2>
+    <label class="field"><span>Tour name</span><input id="newTourName" placeholder="e.g. 12 Garden Road" maxlength="80" required></label>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="cancelNewTour">Cancel</button>
+      <button class="btn primary" type="submit">Create tour</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Design -->
+<dialog id="designDialog" class="dialog wide">
+  <form method="dialog">
+    <h2>Design the player</h2>
+    <div class="design">
+      <div>
+        <h3>Start from</h3>
+        <div class="presets" id="presetList"></div>
+        <h3>Describe it</h3>
+        <div class="row"><input id="designText" class="grow" placeholder="e.g. navy and gold, logo top right, elegant font"><button class="btn" type="button" id="designGo">Apply</button></div>
+        <p class="muted small" id="designNotes"></p>
+        <h3>Fine-tune</h3>
+        <div class="grid2">
+          <label class="field"><span>Accent</span><input type="color" id="dAccent"></label>
+          <label class="field"><span>Panels</span><input type="color" id="dPanel"></label>
+          <label class="field"><span>Text</span><input type="color" id="dText"></label>
+          <label class="field"><span>Panel opacity</span><input type="range" id="dOpacity" min="0.3" max="1" step="0.05"></label>
+          <label class="field"><span>Font</span><select id="dFont"><option value="system">System</option><option value="humanist">Humanist</option><option value="geometric">Geometric</option><option value="serif">Serif</option><option value="elegant">Elegant</option><option value="urdu">Urdu</option></select></label>
+          <label class="field"><span>Door arrows</span><select id="dHotspot"><option value="arrow">Arrow</option><option value="ring">Ring</option><option value="dot">Dot</option></select></label>
+          <label class="field"><span>Panels style</span><select id="dBar"><option value="glass">Glass</option><option value="solid">Solid</option><option value="none">No panels</option></select></label>
+          <label class="field"><span>Buttons</span><select id="dShape"><option value="round">Round</option><option value="square">Square</option><option value="pill">Pill</option></select></label>
+          <label class="field"><span>Room list</span><select id="dRooms"><option value="bottom">Along the bottom</option><option value="left">Down the left</option><option value="hide">Hidden</option></select></label>
+          <label class="field"><span>Logo corner</span><select id="dLogoCorner"><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></label>
+        </div>
+        <h3>Logo</h3>
+        <div class="row"><img id="logoImg" class="logo-prev" alt="" hidden><button class="btn" type="button" id="logoUpload">Upload logo…</button><button class="btn subtle danger" type="button" id="logoRemove" hidden>Remove</button></div>
+      </div>
+      <div class="design-preview">
+        <iframe id="designFrame" title="Design preview"></iframe>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn primary" type="button" id="designDone">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Floor plan -->
+<dialog id="planDialog" class="dialog wide">
+  <form method="dialog">
+    <h2>Floor plan</h2>
+    <p class="muted small" id="planHelp">Upload a floor plan image, then pick a room on the left and click where it is on the plan.</p>
+    <div class="plan-wrap">
+      <div class="plan-rooms" id="planRooms"></div>
+      <div class="plan-stage" id="planStage"><p class="muted">No floor plan yet.</p></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="planUpload">Upload plan…</button>
+      <button class="btn subtle danger" type="button" id="planRemove" hidden>Remove plan</button>
+      <span class="grow"></span>
+      <button class="btn primary" type="button" id="planDone">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Share -->
+<dialog id="publishDialog" class="dialog">
+  <form method="dialog">
+    <h2>Share your tour</h2>
+    <div class="share-card">
+      <h3>Publish a link</h3>
+      <p class="muted small" id="pubTarget"></p>
+      <p class="pub-url" id="pubUrl" hidden></p>
+      <p class="muted small" id="pubState"></p>
+      <button class="btn primary" type="button" id="pubGo">Publish</button>
+    </div>
+    <div class="share-card">
+      <h3>Download</h3>
+      <p class="muted small">A zip with the whole tour. Its index.html opens straight from your computer with no internet, or upload the folder to any website.</p>
+      <button class="btn" type="button" id="dlGo">Download .zip</button>
+    </div>
+    <div class="dialog-actions"><button class="btn" type="button" id="pubClose">Close</button></div>
+  </form>
+</dialog>
+
+<!-- Settings -->
+<dialog id="settingsDialog" class="dialog wide">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <div class="settings">
+      <section>
+        <h3>AI on this computer</h3>
+        <ul class="status" id="aiStatus"></ul>
+        <div class="row gap">
+          <button class="btn" type="button" id="lamaGo">Install small gap filler (200 MB)</button>
+        </div>
+        <p class="muted small">For better AI, run <b>ComfyUI</b> with <b>FLUX.2 [klein] 4B</b> (Apache 2.0, about 9 GB of graphics memory), then export your two workflows in API format and add them here.</p>
+        <div class="row gap">
+          <button class="btn" type="button" id="wfGaps">Add "fill gaps" workflow…</button>
+          <button class="btn" type="button" id="wfFull">Add "whole room" workflow…</button>
+        </div>
+      </section>
+      <section>
+        <h3>Publishing</h3>
+        <div class="seg pubtarget" role="radiogroup" aria-label="Publish to">
+          <button type="button" data-t="folder" role="radio">A folder on this computer</button>
+          <button type="button" data-t="r2" role="radio">Cloudflare R2</button>
+        </div>
+        <label class="field" id="fFolder"><span>Folder</span><input id="sFolder"></label>
+        <div id="fR2" hidden>
+          <div class="grid2">
+            <label class="field"><span>Account ID</span><input id="sAcc" autocomplete="off"></label>
+            <label class="field"><span>Bucket</span><input id="sBucket" autocomplete="off"></label>
+            <label class="field"><span>Access key ID</span><input id="sKey" autocomplete="off"></label>
+            <label class="field"><span>Secret access key</span><input id="sSecret" type="password" autocomplete="off"></label>
+          </div>
+          <label class="field"><span>Public address of the bucket</span><input id="sBase" placeholder="https://tours.example.com"></label>
+          <p class="muted small">Your keys stay on this computer in data/settings.json.</p>
+        </div>
+        <h3>Phone capture</h3>
+        <p class="muted small" id="lanInfo"></p>
+      </section>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" type="button" id="settingsCancel">Cancel</button>
+      <button class="btn primary" type="button" id="settingsSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="hiddenFile" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/static/viewer.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+/* Easy Tour player. Colours, font and shapes come from the tour's theme
+   through the --et-* variables set in player.js. */
+:root {
+  --et-gap: clamp(10px, 2vw, 18px);
+  --et-shadow: 0 8px 28px rgba(0, 0, 0, .22), 0 1px 2px rgba(0, 0, 0, .18);
+}
+* { box-sizing: border-box; }
+#et-app { position: fixed; inset: 0; font-family: var(--et-font); color: var(--et-text); -webkit-font-smoothing: antialiased; }
+.et-stage { position: absolute; inset: 0; }
+.et-stage .psv-container { background: #0d0e10; }
+button { font: inherit; color: inherit; }
+
+/* ---- corners */
+.et-corner { position: absolute; display: flex; flex-direction: column; gap: 10px; z-index: 20; max-width: min(420px, 70vw); pointer-events: none; }
+.et-corner > * { pointer-events: auto; }
+.et-top-left { top: calc(var(--et-gap) + env(safe-area-inset-top)); left: calc(var(--et-gap) + env(safe-area-inset-left)); align-items: flex-start; }
+.et-top-right { top: calc(var(--et-gap) + env(safe-area-inset-top)); right: calc(var(--et-gap) + env(safe-area-inset-right)); align-items: flex-end; }
+.et-bottom-left { bottom: calc(var(--et-gap) + env(safe-area-inset-bottom) + var(--et-strip, 0px)); left: calc(var(--et-gap) + env(safe-area-inset-left)); align-items: flex-start; flex-direction: column-reverse; }
+.et-bottom-right { bottom: calc(var(--et-gap) + env(safe-area-inset-bottom) + var(--et-strip, 0px)); right: calc(var(--et-gap) + env(safe-area-inset-right)); align-items: flex-end; flex-direction: column-reverse; }
+body:has(.et-rooms-bottom:not([hidden])) { --et-strip: 104px; }
+
+/* ---- surfaces */
+.et-card { background: var(--et-panel); border-radius: 14px; padding: 12px 16px; box-shadow: var(--et-shadow); }
+.et-bar-glass .et-card, .et-bar-glass .et-controls, .et-bar-glass .et-rooms { backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+.et-bar-none .et-card { background: transparent; box-shadow: none; padding: 0; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.65); }
+.et-bar-none .et-card.et-infocard, .et-bar-none .et-card.et-map { background: var(--et-panel); color: var(--et-text); text-shadow: none; padding: 12px 16px; }
+
+.et-title h1 { margin: 2px 0 0; font-size: clamp(17px, 2.2vw, 22px); font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+.et-eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .72; }
+.et-caption { font-size: 14px; line-height: 1.45; max-width: 360px; }
+.et-caption:empty { display: none; }
+.et-logo { height: var(--et-logo); width: auto; max-width: 220px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.35)); }
+.et-badge { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(20, 20, 22, .72); color: #fff; letter-spacing: .01em; }
+.et-badge::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e7b85a; margin-right: 7px; vertical-align: 1px; }
+
+/* ---- controls */
+.et-controls { display: flex; gap: 6px; padding: 6px; background: var(--et-panel); box-shadow: var(--et-shadow); border-radius: 999px; }
+.et-btn { width: 40px; height: 40px; border: 0; border-radius: var(--et-radius); background: transparent; color: var(--et-text); display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+.et-btn svg { width: 21px; height: 21px; fill: currentColor; }
+.et-btn:hover { background: color-mix(in srgb, var(--et-text) 12%, transparent); }
+.et-btn.on { background: var(--et-accent); color: var(--et-accent-text); }
+.et-btn:active { transform: scale(.94); }
+.et-btn:focus-visible, .et-rooms button:focus-visible, .et-dot:focus-visible { outline: 2px solid var(--et-accent); outline-offset: 2px; }
+
+/* ---- room strip */
+.et-rooms { position: absolute; z-index: 15; display: flex; gap: 8px; padding: 8px; background: var(--et-panel); box-shadow: var(--et-shadow); scrollbar-width: none; }
+.et-rooms::-webkit-scrollbar { display: none; }
+.et-rooms-bottom { left: 50%; transform: translateX(-50%); bottom: calc(var(--et-gap) + env(safe-area-inset-bottom)); max-width: min(900px, calc(100vw - 2 * var(--et-gap))); overflow-x: auto; border-radius: 16px; }
+.et-rooms-left { left: var(--et-gap); top: 50%; transform: translateY(-50%); flex-direction: column; max-height: 62vh; overflow-y: auto; border-radius: 16px; }
+.et-rooms button { flex: 0 0 auto; width: 112px; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; border-radius: 10px; }
+.et-rooms img { display: block; width: 112px; height: 62px; object-fit: cover; object-position: center; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); opacity: .82; transition: opacity .15s, box-shadow .15s; }
+.et-rooms span { display: block; font-size: 12px; font-weight: 600; margin: 5px 2px 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.et-rooms button:hover img { opacity: 1; }
+.et-rooms button.on img { opacity: 1; box-shadow: 0 0 0 2px var(--et-accent); }
+
+/* ---- links between rooms */
+.et-link { position: relative; width: 58px; height: 58px; cursor: pointer; display: grid !important; place-items: center; }
+.et-link-ico { width: 46px; height: 46px; border-radius: 50%; transition: transform .2s ease; }
+.et-link:hover .et-link-ico { transform: scale(1.12); }
+.et-hs-arrow .et-link-ico { background: rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5l7 8h-4.5v6h-5v-6H5z' fill='%23222'/%3E%3C/svg%3E") center/26px no-repeat; box-shadow: 0 4px 14px rgba(0,0,0,.35), 0 0 0 4px color-mix(in srgb, var(--et-accent) 55%, transparent); }
+.et-hs-ring .et-link-ico { border: 4px solid #fff; background: color-mix(in srgb, var(--et-accent) 35%, transparent); box-shadow: 0 0 0 2px rgba(0,0,0,.2), 0 4px 16px rgba(0,0,0,.35); animation: et-pulse 2.4s ease-in-out infinite; }
+.et-hs-dot .et-link-ico { width: 22px; height: 22px; background: #fff; box-shadow: 0 0 0 6px color-mix(in srgb, #fff 30%, transparent), 0 3px 10px rgba(0,0,0,.4); }
+@keyframes et-pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--et-accent) 0%, transparent), 0 4px 16px rgba(0,0,0,.35); } }
+.et-link-tip { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%) translateY(4px); white-space: nowrap; font: 600 13px/1 var(--et-font); padding: 7px 10px; border-radius: 8px; background: var(--et-panel-solid); color: var(--et-text); box-shadow: var(--et-shadow); opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; }
+.et-link:hover .et-link-tip { opacity: 1; transform: translateX(-50%); }
+@media (hover: none) { .et-link-tip { opacity: .95; transform: translateX(-50%); } }
+
+.et-info { width: 32px; height: 32px; border-radius: 50%; background: var(--et-accent); color: var(--et-accent-text); display: grid !important; place-items: center; font: 700 italic 16px/1 Georgia, serif; cursor: pointer; box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 3px 12px rgba(0,0,0,.35); transition: transform .15s; }
+.et-info:hover { transform: scale(1.1); }
+
+.et-infocard { position: absolute; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); padding: 22px 22px 20px; border-radius: 18px; background: var(--et-panel-solid); }
+.et-infocard h2 { margin: 0 28px 8px 0; font-size: 19px; }
+.et-infocard p { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+.et-more { display: inline-block; margin-top: 14px; font-weight: 650; color: var(--et-accent); text-decoration: none; }
+.et-x { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(127,127,127,.15); font-size: 22px; line-height: 1; cursor: pointer; color: inherit; }
+
+/* ---- floor plan */
+.et-map { position: absolute; z-index: 18; right: var(--et-gap); top: calc(var(--et-gap) + 72px); width: min(320px, 42vw); padding: 10px; }
+.et-map-inner { position: relative; }
+.et-map-inner img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.et-dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid #fff; background: var(--et-accent); box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: pointer; padding: 0; z-index: 2; }
+.et-dot.on { transform: scale(1.25); }
+.et-cone { position: absolute; width: 60px; height: 60px; transform-origin: 50% 100%; background: conic-gradient(from -35deg at 50% 100%, color-mix(in srgb, var(--et-accent) 55%, transparent) 0 70deg, transparent 70deg); border-radius: 0 0 0 0; pointer-events: none; z-index: 1; -webkit-mask: radial-gradient(circle at 50% 100%, #000 0 60px, transparent 61px); mask: radial-gradient(circle at 50% 100%, #000 0 60px, transparent 61px); }
+
+/* ---- loading, toast */
+.et-loader { position: absolute; inset: 0; z-index: 40; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0d0e10; color: #e8e9eb; font-size: 15px; transition: opacity .6s ease; }
+.et-loader.done { opacity: 0; pointer-events: none; }
+.et-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.18); border-top-color: var(--et-accent); animation: et-spin 0.9s linear infinite; }
+@keyframes et-spin { to { transform: rotate(360deg); } }
+.et-toast { position: absolute; z-index: 50; left: 50%; bottom: 130px; transform: translate(-50%, 10px); background: rgba(20,20,22,.9); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; max-width: 90vw; word-break: break-all; }
+.et-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- dollhouse */
+.et-doll { position: absolute; inset: 0; z-index: 45; background: #f3f1ec; }
+.et-doll canvas { display: block; width: 100%; height: 100%; }
+.et-doll .et-x { top: 16px; right: 16px; background: #fff; color: #222; box-shadow: var(--et-shadow); }
+.et-doll-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.9); color: #333; font-size: 13px; box-shadow: var(--et-shadow); }
+
+@media (max-width: 640px) {
+  .et-rooms button, .et-rooms img { width: 88px; }
+  .et-rooms img { height: 50px; }
+  body:has(.et-rooms-bottom:not([hidden])) { --et-strip: 88px; }
+  .et-btn { width: 38px; height: 38px; }
+  .et-caption { display: none; }
+  .et-rooms-left { left: 0; border-radius: 0 14px 14px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .et-hs-ring .et-link-ico { animation: none; } }

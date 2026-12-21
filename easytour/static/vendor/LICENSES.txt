@@ -1,0 +1,9 @@
+Third-party code bundled in et-vendor.js (all MIT licensed):
+- three 0.188.0 (MIT)
+- @photo-sphere-viewer/core 5.15.1 (MIT)
+- @photo-sphere-viewer/cubemap-tiles-adapter 5.15.1 (MIT)
+- @photo-sphere-viewer/virtual-tour-plugin 5.15.1 (MIT)
+- @photo-sphere-viewer/markers-plugin 5.15.1 (MIT)
+- @photo-sphere-viewer/autorotate-plugin 5.15.1 (MIT)
+- @photo-sphere-viewer/map-plugin 5.15.1 (MIT)
+- @photo-sphere-viewer/gallery-plugin 5.15.1 (MIT)

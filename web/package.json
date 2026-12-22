@@ -1,0 +1,23 @@
+{
+  "name": "easy-tour-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Easy Tour in the browser: capture, stitch and build 360 tours on the phone, no server.",
+  "scripts": {
+    "dev": "vite",
+    "build": "rm -rf dist && vite build -c vite.player.config.js && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@photo-sphere-viewer/core": "5.15.1",
+    "@photo-sphere-viewer/markers-plugin": "5.15.1",
+    "@techstark/opencv-js": "4.10.0-release.1",
+    "idb-keyval": "^6.3.0",
+    "jszip": "^3.10.2",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  }
+}

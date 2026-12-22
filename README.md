@@ -78,3 +78,12 @@ data/                   your tours (created on first run)
 ```
 
 Run the smoke test with `.venv\Scripts\python -m tests.test_stitch`.
+
+## Phone web app (web/)
+
+`web/` is a second version of Easy Tour that runs entirely in the phone's browser, with no server. Stitching (OpenCV.js in a worker), guided capture with the gyro, 360 photos, 3D scan zips, door links and tour export all happen on the phone, and tours are saved in the browser's own storage.
+
+- Build: `cd web && npm ci && npm run build` makes plain files in `web/dist`.
+- Vercel: `vercel.json` at the repo root builds `web/` and serves `web/dist`, so the free plan is enough.
+- Install on iPhone: open the site in Safari, then Share › Add to Home Screen. It works offline after the first visit.
+- Share a tour: Share downloads a zip (index.html + player + photos) that any static host, including Vercel, can serve.

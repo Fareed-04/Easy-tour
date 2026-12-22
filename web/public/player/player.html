@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="generator" content="Easy Tour">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITLE}}">
+<title>{{TITLE}}</title>
+<style>html,body{margin:0;height:100%;background:#0d0e10;overflow:hidden}#et-boot{position:fixed;inset:0;display:grid;place-items:center;color:#cfd3d8;font:500 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body>
+<div id="et-app"></div>
+<div id="et-boot">Loading…</div>
+<noscript><p style="color:#fff;padding:24px">This virtual tour needs JavaScript.</p></noscript>
+<script>
+(function () {
+  "use strict";
+  var base = "";
+  function css(href) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); }
+  function js(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s);
+    });
+  }
+  function start() {
+    window.ET_BASE = base;
+    css(base + "vendor/et-vendor.css");
+    css(base + "player.css");
+    js(base + "vendor/et-vendor.js").then(function () { return js(base + "player.js"); }).catch(function () {
+      document.getElementById("et-boot").textContent = "This tour could not be loaded. Check your connection and try again.";
+    });
+  }
+  if (location.protocol === "file:") { js("tour-data.js").then(start, start); return; }
+  // Published tours keep every version in v1/, v2/ ... and current.json says
+  // which one is live, so a new version never mixes with a cached old one.
+  fetch("current.json", { cache: "no-cache" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.version) base = "v" + j.version + "/"; start(); }, start);
+})();
+</script>
+</body>
+</html>

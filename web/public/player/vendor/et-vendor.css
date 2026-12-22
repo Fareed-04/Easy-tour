@@ -1,0 +1,1312 @@
+/*!
+ * Photo Sphere Viewer 5.15.1
+ * @copyright 2014-2015 Jérémy Heleine
+ * @copyright 2015-2026 Damien "Mistic" Sorel
+ * @licence MIT (https://opensource.org/licenses/MIT)
+ */
+/* src/styles/index.scss */
+.psv-container {
+  --psv-core-loaded: true;
+  container-name: psv-container;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  background:
+    radial-gradient(
+      #fff 0%,
+      #fdfdfd 16%,
+      #fbfbfb 33%,
+      #f8f8f8 49%,
+      #efefef 66%,
+      #dfdfdf 82%,
+      #bfbfbf 100%);
+  overflow: hidden;
+}
+.psv-container * {
+  box-sizing: content-box;
+}
+.psv-canvas-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  transition: opacity linear 100ms;
+}
+.psv-fullscreen-emulation {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 9999;
+}
+.psv-loader-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 80;
+}
+.psv-loader {
+  --psv-loader-border: 3px;
+  --psv-loader-tickness: 10px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  width: 150px;
+  height: 150px;
+}
+.psv-loader-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(61, 61, 61, 0.5);
+  z-index: -1;
+}
+.psv-loader-text {
+  font: 600 16px sans-serif;
+  text-align: center;
+}
+.psv-loader--undefined .psv-loader-canvas {
+  animation: psv-loader 2s cubic-bezier(0.75, 0.25, 0.25, 0.75) infinite;
+}
+@keyframes psv-loader {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.psv-navbar {
+  display: flex;
+  position: absolute;
+  z-index: 90;
+  bottom: -40px;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  background: rgba(61, 61, 61, 0.5);
+  transition: bottom ease-in-out 0.1s;
+  font: 16px sans-serif;
+  cursor: default;
+}
+.psv-navbar--open {
+  bottom: 0;
+}
+.psv-navbar,
+.psv-navbar * {
+  box-sizing: content-box;
+}
+.psv-button {
+  flex: 0 0 auto;
+  padding: 10px;
+  position: relative;
+  cursor: pointer;
+  height: 20px;
+  width: 20px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+}
+.psv-button--active {
+  background: rgba(255, 255, 255, 0.2);
+}
+.psv-button--disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.psv-button-svg {
+  width: 100%;
+  transform: scale(1);
+  transition: transform 200ms ease;
+  vertical-align: initial;
+}
+.psv-button:not(.psv-button--disabled):focus-visible {
+  outline: 2px solid #007cff;
+  outline-offset: -2px;
+}
+.psv-container:not(.psv--is-touch) .psv-button--hover-scale:not(.psv-button--disabled):hover .psv-button-svg {
+  transform: scale(1.2);
+}
+.psv-move-button + .psv-move-button {
+  margin-left: -10px;
+}
+.psv-download-button {
+  color: rgba(255, 255, 255, 0.7) !important;
+  text-decoration: none !important;
+}
+.psv-download-button::before,
+.psv-download-button::after {
+  display: none !important;
+}
+.psv-custom-button {
+  width: auto;
+  min-width: 20px;
+}
+.psv-custom-button--no-padding {
+  padding: 0;
+  height: 100%;
+}
+.psv-caption {
+  flex: 1 1 100%;
+  color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  text-align: center;
+  cursor: unset;
+  padding: unset;
+  height: unset;
+  width: unset;
+}
+.psv-caption-content {
+  display: inline-block;
+  padding: 10px;
+  white-space: nowrap;
+}
+.psv-zoom-range.psv-button {
+  width: 80px;
+  height: 1px;
+  margin: 10px 0;
+  padding: 9.5px 0;
+  max-width: 600px;
+}
+.psv-zoom-range-line {
+  position: relative;
+  width: 80px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.7);
+  transition: all 0.3s ease;
+}
+.psv-zoom-range-handle {
+  position: absolute;
+  border-radius: 50%;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.7);
+  transform: scale(1);
+  transition: transform 0.3s ease;
+}
+.psv-zoom-range:not(.psv-button--disabled):hover .psv-zoom-range-line {
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.psv-zoom-range:not(.psv-button--disabled):hover .psv-zoom-range-handle {
+  transform: scale(1.3);
+}
+.psv-notification {
+  position: absolute;
+  z-index: 100;
+  bottom: -40px;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 2em;
+  opacity: 0;
+  transition-property: opacity, bottom;
+  transition-timing-function: ease-in-out;
+  transition-duration: 200ms;
+}
+.psv-notification-content {
+  max-width: 50em;
+  background: rgba(61, 61, 61, 0.8);
+  border-radius: 4px;
+  padding: 0.5em 1em;
+  font: 14px sans-serif;
+  color: rgb(255, 255, 255);
+}
+.psv-notification--visible {
+  opacity: 100;
+  bottom: 80px;
+}
+.psv-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  z-index: 110;
+  inset: 0;
+  background:
+    radial-gradient(
+      #fff 0%,
+      #fdfdfd 16%,
+      #fbfbfb 33%,
+      #f8f8f8 49%,
+      #efefef 66%,
+      #dfdfdf 82%,
+      #bfbfbf 100%);
+  opacity: 0.8;
+  cursor: default;
+}
+.psv-overlay-image {
+  width: 100%;
+  text-align: center;
+  color: rgb(48, 48, 48);
+}
+.psv-overlay-image svg {
+  width: 50%;
+}
+@container psv-container (orientation: landscape) {
+  .psv-overlay-image svg {
+    width: 33%;
+  }
+}
+.psv-overlay-title {
+  color: black;
+  margin-top: 1em;
+  font: 30px sans-serif;
+  text-align: center;
+}
+.psv-overlay-text {
+  color: rgba(0, 0, 0, 0.8);
+  font: 20px sans-serif;
+  opacity: 0.8;
+  text-align: center;
+}
+.psv-panel {
+  position: absolute;
+  z-index: 90;
+  right: 0;
+  height: 100%;
+  width: 400px;
+  max-width: calc(100% - 9px);
+  background: rgba(10, 10, 10, 0.7);
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-timing-function: ease-in-out;
+  transition-duration: 100ms;
+  cursor: default;
+  margin-left: 9px;
+}
+.psv--has-navbar .psv-panel {
+  height: calc(100% - 40px);
+}
+.psv-panel-close-button {
+  display: none;
+  position: absolute;
+  top: -1px;
+  right: 0;
+  width: 19.2px;
+  height: 19.2px;
+  padding: 6.4px;
+  background: transparent;
+  color: #fff;
+  transition: background 300ms ease-in-out;
+  cursor: pointer;
+}
+.psv-panel-close-button svg {
+  transition: transform 300ms ease-in-out;
+}
+.psv-panel-close-button:hover {
+  background: rgba(0, 0, 0, 0.9);
+}
+.psv-panel-close-button:hover svg {
+  transform: scale(-1);
+}
+.psv-panel-resizer {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: -9px;
+  width: 9px;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);
+  cursor: col-resize;
+}
+.psv-panel-resizer::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5.5px;
+  margin-top: -14.5px;
+  width: 1px;
+  height: 1px;
+  box-shadow:
+    1px 0 #fff,
+    3px 0px #fff,
+    5px 0px #fff,
+    1px 2px #fff,
+    3px 2px #fff,
+    5px 2px #fff,
+    1px 4px #fff,
+    3px 4px #fff,
+    5px 4px #fff,
+    1px 6px #fff,
+    3px 6px #fff,
+    5px 6px #fff,
+    1px 8px #fff,
+    3px 8px #fff,
+    5px 8px #fff,
+    1px 10px #fff,
+    3px 10px #fff,
+    5px 10px #fff,
+    1px 12px #fff,
+    3px 12px #fff,
+    5px 12px #fff,
+    1px 14px #fff,
+    3px 14px #fff,
+    5px 14px #fff,
+    1px 16px #fff,
+    3px 16px #fff,
+    5px 16px #fff,
+    1px 18px #fff,
+    3px 18px #fff,
+    5px 18px #fff,
+    1px 20px #fff,
+    3px 20px #fff,
+    5px 20px #fff,
+    1px 22px #fff,
+    3px 22px #fff,
+    5px 22px #fff,
+    1px 24px #fff,
+    3px 24px #fff,
+    5px 24px #fff,
+    1px 26px #fff,
+    3px 26px #fff,
+    5px 26px #fff,
+    1px 28px #fff,
+    3px 28px #fff,
+    5px 28px #fff;
+  background: transparent;
+}
+.psv-panel-content {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  color: rgb(220, 220, 220);
+  font: 16px sans-serif;
+  overflow: auto;
+}
+.psv-panel-content:not(.psv-panel-content--no-margin) {
+  padding: 1em;
+}
+.psv-panel-content--no-interaction {
+  user-select: none;
+  pointer-events: none;
+}
+.psv-panel--open {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+.psv-panel--open .psv-panel-close-button,
+.psv-panel--open .psv-panel-resizer {
+  display: block;
+}
+@container psv-container (max-width: 400px) {
+  .psv-panel {
+    width: 100% !important;
+    max-width: none;
+  }
+  .psv-panel-resizer {
+    display: none !important;
+  }
+}
+.psv-panel-menu {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.psv-panel-menu-title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  font: 24px sans-serif;
+  margin: 24px 12px;
+}
+.psv-panel-menu-title svg {
+  width: 24px;
+  height: 24px;
+  margin-right: 12px;
+}
+.psv-panel-menu-list {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+.psv-panel-menu-item {
+  min-height: 1.5em;
+  padding: 0.5em 1em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: background 0.1s ease-in-out;
+}
+.psv-panel-menu-item--active {
+  outline: 1px solid currentcolor;
+  outline-offset: -1px;
+}
+.psv-panel-menu-item-icon {
+  flex: none;
+  height: 1.5em;
+  width: 1.5em;
+  margin-right: 0.5em;
+}
+.psv-panel-menu-item-icon img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.psv-panel-menu-item-icon {
+}
+.psv-panel-menu-item-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.psv-panel-menu-item:focus-visible {
+  outline: 2px solid #007cff;
+  outline-offset: -2px;
+}
+.psv-panel-menu--stripped .psv-panel-menu-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.psv-panel-menu--stripped .psv-panel-menu-item:nth-child(odd),
+.psv-panel-menu--stripped .psv-panel-menu-item:nth-child(odd)::before {
+  background: rgba(255, 255, 255, 0.1);
+}
+.psv-panel-menu--stripped .psv-panel-menu-item:nth-child(even),
+.psv-panel-menu--stripped .psv-panel-menu-item:nth-child(even)::before {
+  background: transparent;
+}
+.psv-container:not(.psv--is-touch) .psv-panel-menu-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.psv-tooltip {
+  position: absolute;
+  z-index: 50;
+  box-sizing: border-box;
+  max-width: 200px;
+  background: rgba(61, 61, 61, 0.8);
+  border-radius: 4px;
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-timing-function: ease-in-out;
+  transition-duration: 100ms;
+  cursor: default;
+}
+.psv-tooltip-content {
+  color: rgb(255, 255, 255);
+  font: 14px sans-serif;
+  text-shadow: 0 1px #000;
+  padding: 0.5em 1em;
+}
+.psv-tooltip-arrow {
+  position: absolute;
+  height: 0;
+  width: 0;
+  border: 7px solid transparent;
+}
+.psv-tooltip--top-left,
+.psv-tooltip--top-center,
+.psv-tooltip--top-right {
+  transform: translate3d(0, 5px, 0);
+}
+.psv-tooltip--top-left .psv-tooltip-arrow,
+.psv-tooltip--top-center .psv-tooltip-arrow,
+.psv-tooltip--top-right .psv-tooltip-arrow {
+  border-top-color: rgba(61, 61, 61, 0.8);
+}
+.psv-tooltip--bottom-left,
+.psv-tooltip--bottom-center,
+.psv-tooltip--bottom-right {
+  transform: translate3d(0, -5px, 0);
+}
+.psv-tooltip--bottom-left .psv-tooltip-arrow,
+.psv-tooltip--bottom-center .psv-tooltip-arrow,
+.psv-tooltip--bottom-right .psv-tooltip-arrow {
+  border-bottom-color: rgba(61, 61, 61, 0.8);
+}
+.psv-tooltip--left-top,
+.psv-tooltip--center-left,
+.psv-tooltip--left-bottom {
+  transform: translate3d(5px, 0, 0);
+}
+.psv-tooltip--left-top .psv-tooltip-arrow,
+.psv-tooltip--center-left .psv-tooltip-arrow,
+.psv-tooltip--left-bottom .psv-tooltip-arrow {
+  border-left-color: rgba(61, 61, 61, 0.8);
+}
+.psv-tooltip--right-top,
+.psv-tooltip--center-right,
+.psv-tooltip--right-bottom {
+  transform: translate3d(-5px, 0, 0);
+}
+.psv-tooltip--right-top .psv-tooltip-arrow,
+.psv-tooltip--center-right .psv-tooltip-arrow,
+.psv-tooltip--right-bottom .psv-tooltip-arrow {
+  border-right-color: rgba(61, 61, 61, 0.8);
+}
+.psv-tooltip--left-top,
+.psv-tooltip--top-left {
+  box-shadow: -3px -3px 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--top-center {
+  box-shadow: 0 -3px 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--right-top,
+.psv-tooltip--top-right {
+  box-shadow: 3px -3px 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--left-bottom,
+.psv-tooltip--bottom-left {
+  box-shadow: -3px 3px 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--bottom-center {
+  box-shadow: 0 3px 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--right-bottom,
+.psv-tooltip--bottom-right {
+  box-shadow: 3px 3px 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--center-left {
+  box-shadow: -3px 0 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--center-right {
+  box-shadow: 3px 0 0 rgba(90, 90, 90, 0.7);
+}
+.psv-tooltip--visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+/*# sourceMappingURL=index.css.map *//*!
+ * Photo Sphere Viewer / Gallery Plugin 5.15.1
+ * @copyright 2015-2026 Damien "Mistic" Sorel
+ * @licence MIT (https://opensource.org/licenses/MIT)
+ */
+/* src/styles/index.scss */
+.psv-container {
+  --psv-gallery-plugin-loaded: true;
+}
+.psv-gallery {
+  --psv-gallery-breakpoint: 500px;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: rgba(61, 61, 61, 0.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  transition: transform ease-in-out 0.1s;
+  transform: translateY(100%);
+  z-index: 41;
+  cursor: default;
+}
+.psv--has-navbar .psv-gallery {
+  bottom: 40px;
+  transform: translateY(calc(100% + 40px));
+}
+.psv-gallery--open {
+  transform: translateY(0) !important;
+}
+.psv-gallery-container {
+  display: flex;
+  align-content: flex-start;
+  padding: 15px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.6) transparent;
+}
+.psv-gallery-item {
+  flex: none;
+  position: relative;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.psv-gallery-item:not(:last-child) {
+  margin-right: 15px;
+}
+.psv-gallery-item-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.2em;
+  padding: 0.5em;
+  background: rgba(0, 0, 0, 0.6);
+  font: 16px sans-serif;
+  line-height: 1.2em;
+  color: rgba(255, 255, 255, 0.7);
+  z-index: 2;
+  transition: height ease-in-out 0.2s;
+}
+.psv-gallery-item-title span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  user-select: none;
+}
+.psv-gallery-item-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center center;
+  background-size: cover;
+  transform: scale3d(1, 1, 1);
+  transition: transform ease-in-out 0.2s;
+  z-index: 1;
+}
+.psv-gallery-item:hover .psv-gallery-item-title {
+  height: 100%;
+}
+.psv-gallery-item:hover .psv-gallery-item-title span {
+  white-space: normal;
+}
+.psv-gallery-item:hover .psv-gallery-item-thumb {
+  transform: scale3d(1.2, 1.2, 1);
+}
+.psv-gallery-item:focus-visible {
+  outline: 2px solid #007cff;
+}
+.psv-gallery-item--active::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 3px solid white;
+  z-index: 3;
+}
+.psv-gallery-arrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 9;
+  cursor: pointer;
+  transition: opacity 0.3s ease-in-out;
+}
+.psv-gallery-arrow svg {
+  color: rgba(255, 255, 255, 0.6);
+  filter: drop-shadow(5px 5px 2px black);
+  transition: translate 0.3s ease-in-out;
+}
+.psv-gallery-arrow--left,
+.psv-gallery-arrow--right {
+  top: 0;
+  bottom: 0;
+}
+.psv-gallery-arrow--left svg,
+.psv-gallery-arrow--right svg {
+  height: 60%;
+  max-height: 60px;
+}
+.psv-gallery-arrow--left {
+  left: 0;
+  background:
+    linear-gradient(
+      to left,
+      transparent 0%,
+      rgba(0, 0, 0, 0.6) 50%);
+}
+.psv-gallery-arrow--left svg {
+  scale: -1 1;
+}
+.psv-gallery-arrow--left:hover svg {
+  translate: -10px 0;
+}
+.psv-gallery-arrow--right {
+  right: 0;
+  background:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.6) 50%);
+}
+.psv-gallery-arrow--right:hover svg {
+  translate: 10px 0;
+}
+.psv-gallery-arrow--top,
+.psv-gallery-arrow--bottom {
+  left: 0;
+  right: 0;
+  padding: 0;
+}
+.psv-gallery-arrow--top svg,
+.psv-gallery-arrow--bottom svg {
+  height: 60px;
+}
+.psv-gallery-arrow--top {
+  top: 0;
+  background:
+    linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.6) 50%);
+}
+.psv-gallery-arrow--top svg {
+  rotate: -90deg;
+  scale: 1 1.2;
+}
+.psv-gallery-arrow--top:hover svg {
+  translate: 0 -10px;
+}
+.psv-gallery-arrow--bottom {
+  bottom: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.6) 50%);
+}
+.psv-gallery-arrow--bottom svg {
+  rotate: -90deg;
+  scale: -1 1.2;
+}
+.psv-gallery-arrow--bottom:hover svg {
+  translate: 0 10px;
+}
+.psv-gallery-arrow {
+}
+@container psv-container (max-width: 500px) {
+  .psv-gallery {
+    top: 0;
+  }
+  .psv-gallery-container {
+    flex-wrap: wrap;
+    height: calc(100% - 32px);
+    margin-top: 32px;
+    padding: 0 0 0 15px;
+    overflow: hidden auto;
+  }
+  .psv-gallery-item {
+    width: calc(50% - 15px) !important;
+    margin-bottom: 15px;
+  }
+  .psv-gallery .psv-panel-close-button {
+    display: block;
+    z-index: 10;
+  }
+}
+/*# sourceMappingURL=index.css.map *//*!
+ * Photo Sphere Viewer / Map Plugin 5.15.1
+ * @copyright 2015-2026 Damien "Mistic" Sorel
+ * @licence MIT (https://opensource.org/licenses/MIT)
+ */
+/* src/styles/index.scss */
+.psv-container {
+  --psv-map-plugin-loaded: true;
+}
+.psv-map {
+  position: absolute;
+  margin: 10px;
+  z-index: 40;
+  transition: all ease-in-out 0.3s;
+}
+.psv-map__container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: rgba(61, 61, 61, 0.7);
+  overflow: hidden;
+  transition: all ease-in-out 0.3s;
+}
+.psv-map__container svg,
+.psv-map__container img,
+.psv-map__container canvas {
+  width: 100%;
+  height: 100%;
+}
+.psv-map--round .psv-map__container {
+  border-radius: 50%;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+}
+.psv-map--square {
+  border-radius: 8px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.psv-map__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.psv-map__toolbar {
+  position: absolute;
+  bottom: 1em;
+  left: calc(50% - 3.25em);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: 12px sans-serif;
+  padding: 0.25em;
+  border-radius: 1.5em;
+  background: #222;
+  color: white;
+  user-select: none;
+  transition: opacity ease-in-out 0.3s;
+}
+.psv-map__toolbar svg {
+  height: 1em;
+  cursor: pointer;
+}
+.psv-map__toolbar-text {
+  width: 4em;
+  text-align: center;
+}
+.psv-map__button {
+  position: absolute;
+  width: 34px;
+  aspect-ratio: 1;
+  line-height: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all ease-in-out 0.3s;
+}
+.psv-map__button svg {
+  width: 60%;
+}
+.psv-map__button--top-left {
+  left: 0;
+  top: 0;
+  border-bottom-right-radius: 8px;
+  transform: translate(-3px, -3px);
+}
+.psv-map__button--top-right {
+  right: 0;
+  top: 0;
+  border-bottom-left-radius: 8px;
+  transform: translate(3px, -3px);
+}
+.psv-map__button--bottom-left {
+  left: 0;
+  bottom: 0;
+  border-top-right-radius: 8px;
+  transform: translate(-3px, 3px);
+}
+.psv-map__button--bottom-right {
+  right: 0;
+  bottom: 0;
+  border-top-left-radius: 8px;
+  transform: translate(3px, 3px);
+}
+.psv-map--round .psv-map__button {
+  border-radius: 50%;
+}
+.psv-map--square .psv-map__button {
+  transform: unset;
+}
+.psv-map--maximized {
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.psv--has-navbar .psv-map--maximized {
+  height: calc(100% - 40px) !important;
+}
+.psv-map--maximized,
+.psv-map--maximized .psv-map__container {
+  border-radius: 0;
+}
+.psv-map--round.psv-map--maximized .psv-map__button {
+  outline: 2px solid currentcolor;
+}
+.psv-map--round.psv-map--maximized .psv-map__button--top-left {
+  left: 10px;
+  top: 10px;
+}
+.psv-map--round.psv-map--maximized .psv-map__button--top-right {
+  right: 10px;
+  top: 10px;
+}
+.psv-map--round.psv-map--maximized .psv-map__button--bottom-left {
+  left: 10px;
+  bottom: 10px;
+}
+.psv-map--round.psv-map--maximized .psv-map__button--bottom-right {
+  right: 10px;
+  bottom: 10px;
+}
+.psv-map--collapsed {
+  width: 34px !important;
+  height: 34px !important;
+}
+.psv-map--collapsed > * {
+  opacity: 0;
+}
+.psv-map--collapsed .psv-map__button-close {
+  opacity: 1;
+  transform: translate(0, 0);
+  z-index: 1;
+}
+.psv-map--top-left {
+  top: 0;
+  left: 0;
+}
+.psv-map--top-right {
+  top: 0;
+  right: 0;
+}
+.psv-map--bottom-left {
+  bottom: 0;
+  left: 0;
+}
+.psv--has-navbar .psv-map--bottom-left {
+  bottom: 40px;
+}
+.psv-map--bottom-right {
+  bottom: 0;
+  right: 0;
+}
+.psv--has-navbar .psv-map--bottom-right {
+  bottom: 40px;
+}
+/*# sourceMappingURL=index.css.map *//*!
+ * Photo Sphere Viewer / Markers Plugin 5.15.1
+ * @copyright 2015-2026 Damien "Mistic" Sorel
+ * @licence MIT (https://opensource.org/licenses/MIT)
+ */
+/* src/styles/index.scss */
+.psv-container {
+  --psv-markers-plugin-loaded: true;
+}
+.psv-markers {
+  pointer-events: none;
+  position: absolute;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+}
+.psv-markers-svg-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+}
+.psv-markers-css3d-container {
+  position: absolute;
+  z-index: 21;
+}
+.psv-marker {
+  display: none;
+  pointer-events: auto;
+}
+.psv-marker--normal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  overflow: visible;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.psv-marker--css3d {
+  display: block;
+}
+.psv-marker--transparent {
+  display: block;
+  opacity: 0;
+}
+.psv-marker--visible {
+  display: block;
+}
+.psv-marker--has-tooltip,
+.psv-marker--has-content {
+  cursor: pointer;
+}
+/*# sourceMappingURL=index.css.map *//*!
+ * Photo Sphere Viewer / Plan Plugin 5.15.1
+ * @copyright 2015-2026 Damien "Mistic" Sorel
+ * @licence MIT (https://opensource.org/licenses/MIT)
+ */
+/* src/styles/index.scss */
+.psv-container {
+  --psv-plan-plugin-loaded: true;
+}
+.psv-plan {
+  position: absolute;
+  margin: 10px;
+  z-index: 40;
+  overflow: hidden;
+  border-radius: 8px;
+  transition: all ease-in-out 0.3s;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 20px);
+}
+.psv--has-navbar .psv-plan {
+  max-height: calc(100% - 20px - 40px);
+}
+.psv-plan__container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  transition: opacity ease-in-out 0.3s;
+}
+.psv-plan__button {
+  position: absolute;
+  width: 34px;
+  aspect-ratio: 1;
+  line-height: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center;
+  color: white;
+  cursor: pointer;
+}
+.psv-plan__button svg {
+  width: 60%;
+}
+.psv-plan__button--top-left {
+  left: 0;
+  top: 0;
+  border-bottom-right-radius: 8px;
+}
+.psv-plan__button--top-right {
+  right: 0;
+  top: 0;
+  border-bottom-left-radius: 8px;
+}
+.psv-plan__button--bottom-left {
+  left: 0;
+  bottom: 0;
+  border-top-right-radius: 8px;
+}
+.psv-plan__button--bottom-right {
+  right: 0;
+  bottom: 0;
+  border-top-left-radius: 8px;
+}
+.psv-plan--maximized {
+  width: calc(100% - 20px) !important;
+  height: calc(100% - 20px) !important;
+}
+.psv--has-navbar .psv-plan--maximized {
+  height: calc(100% - 40px - 20px) !important;
+}
+@container psv-container (max-width: 500px) {
+  .psv-plan--maximized {
+    margin: 0;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+  }
+  .psv--has-navbar .psv-plan--maximized {
+    height: calc(100% - 40px) !important;
+    max-height: calc(100% - 40px);
+  }
+}
+.psv-plan--collapsed {
+  width: 34px !important;
+  height: 34px !important;
+}
+.psv-plan--collapsed > * {
+  opacity: 0;
+}
+.psv-plan--collapsed .psv-plan__button-close {
+  opacity: 1;
+  z-index: 1;
+}
+.psv-plan--top-left {
+  top: 0;
+  left: 0;
+}
+.psv-plan--top-right {
+  top: 0;
+  right: 0;
+}
+.psv-plan--bottom-left {
+  bottom: 0;
+  left: 0;
+}
+.psv--has-navbar .psv-plan--bottom-left {
+  bottom: 40px;
+}
+.psv-plan--bottom-right {
+  bottom: 0;
+  right: 0;
+}
+.psv--has-navbar .psv-plan--bottom-right {
+  bottom: 40px;
+}
+.psv-plan__pin,
+.psv-plan__spot {
+  filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5));
+}
+.psv-plan__pin > *,
+.psv-plan__spot > * {
+  transform-origin: center;
+}
+.psv-plan__spot {
+  border-radius: 50%;
+}
+.psv-plan__layers-select {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+.psv-plan__layers-select option[selected] {
+  font-weight: bold;
+}
+.psv-plan .leaflet-bottom.leaflet-right {
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+/*# sourceMappingURL=index.css.map *//*!
+ * Photo Sphere Viewer / Virtual Tour Plugin 5.15.1
+ * @copyright 2015-2026 Damien "Mistic" Sorel
+ * @licence MIT (https://opensource.org/licenses/MIT)
+ */
+/* src/styles/index.scss */
+.psv-container {
+  --psv-virtual-tour-plugin-loaded: true;
+}
+.psv-virtual-tour-tooltip h3 {
+  margin: 0;
+  padding: 0;
+  line-height: normal;
+}
+.psv-virtual-tour-tooltip h3:not(:last-child) {
+  margin-bottom: 0.5em;
+}
+.psv-virtual-tour-tooltip img {
+  display: block;
+  width: 200px;
+  margin: 0 -1em;
+}
+.psv-virtual-tour-tooltip img:first-child {
+  border-radius: 4px 4px 0 0;
+}
+.psv-virtual-tour-tooltip img:last-child {
+  border-radius: 0 0 4px 4px;
+}
+.psv-virtual-tour-tooltip img:not(:last-child) {
+  margin-bottom: 0.5em;
+}
+.psv-virtual-tour-tooltip p {
+  margin: 0;
+  padding: 0;
+  line-height: normal;
+}
+.psv-virtual-tour-link {
+  cursor: pointer;
+  transform-origin: center;
+}
+.psv-virtual-tour-arrows {
+  position: absolute;
+  overflow: visible !important;
+  z-index: 11;
+  bottom: 0;
+  left: 0;
+  filter: drop-shadow(0 10px 2px rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+  transition: margin ease-in-out 0.3s;
+}
+.psv-virtual-tour-arrows .psv-virtual-tour-link {
+  transition: opacity linear 0.2s;
+}
+.psv-virtual-tour-arrows .psv-virtual-tour-link:hover {
+  opacity: 1 !important;
+}
+.psv-virtual-tour-arrow {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+}
+.psv-virtual-tour-arrow:hover {
+  animation: psv-virtual-tour-link-button-in 1s ease-out forwards;
+}
+.psv-virtual-tour-loader {
+  display: block;
+  position: relative;
+  width: 40px;
+  height: 30px;
+  margin: 0 40px;
+}
+.psv-virtual-tour-loader div {
+  display: inline-block;
+  position: absolute;
+  left: 10%;
+  width: 20%;
+  background: #fff;
+  animation: psv-virtual-tour-loader 1.2s cubic-bezier(0, 0.5, 0.5, 1) infinite;
+}
+.psv-virtual-tour-loader div:nth-child(1) {
+  left: 10%;
+  animation-delay: -0.24s;
+}
+.psv-virtual-tour-loader div:nth-child(2) {
+  left: 40%;
+  animation-delay: -0.12s;
+}
+.psv-virtual-tour-loader div:nth-child(3) {
+  left: 70%;
+  animation-delay: 0;
+}
+@keyframes psv-virtual-tour-loader {
+  0% {
+    top: 10%;
+    height: 80%;
+  }
+  50%, 100% {
+    top: 30%;
+    height: 40%;
+  }
+}
+@keyframes psv-virtual-tour-link-button-in {
+  0% {
+    box-shadow: 0 0 0 0 rgba(97, 170, 242, 0);
+  }
+  20% {
+    box-shadow: 0 0 0 5px #61aaf2;
+  }
+  100% {
+    box-shadow: 0 0 0 20px rgba(97, 170, 242, 0);
+  }
+}
+/*# sourceMappingURL=index.css.map */

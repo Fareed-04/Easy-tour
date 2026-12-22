@@ -1,0 +1,27 @@
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+.et-root { position: fixed; inset: 0; font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
+.et-stage { position: absolute; inset: 0; }
+.et-title { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; padding: 9px 14px; border-radius: 14px;
+  background: rgba(20, 22, 21, .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: grid; pointer-events: none; }
+.et-title small { opacity: .75; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.et-title b { font-size: 17px; font-weight: 650; }
+.et-strip { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px;
+  overflow-x: auto; padding: 0 12px; scrollbar-width: none; justify-content: safe center; }
+.et-strip::-webkit-scrollbar { display: none; }
+.et-chip { flex: 0 0 auto; display: grid; gap: 4px; padding: 5px; border: 0; border-radius: 12px; background: rgba(20, 22, 21, .55);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; font: inherit; font-size: 12px; cursor: pointer; width: 104px; }
+.et-chip img { width: 94px; height: 52px; object-fit: cover; border-radius: 8px; display: block; }
+.et-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px 2px; text-align: left; }
+.et-chip.on { background: #fff; color: #111; }
+.et-btn { position: absolute; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(20, 22, 21, .55);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: grid; place-items: center; cursor: pointer; }
+.et-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.et-fs { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+.et-door { display: grid; justify-items: center; gap: 6px; cursor: pointer; width: 64px; }
+.et-door-ring { width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: grid; place-items: center;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, .28), 0 6px 18px rgba(0, 0, 0, .3); transition: transform .15s; }
+.et-door:hover .et-door-ring { transform: scale(1.08); }
+.et-door svg { width: 22px; height: 22px; fill: #1d6b5f; }
+.et-door-label { font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; background: rgba(20, 22, 21, .6);
+  padding: 3px 8px; border-radius: 999px; white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.psv-container { background: #111; }

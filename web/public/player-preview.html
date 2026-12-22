@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preview</title>
+<link rel="stylesheet" href="player/vendor/et-vendor.css">
+<link rel="stylesheet" href="player/player.css">
+<style>html,body{margin:0;height:100%;background:#0d0e10;overflow:hidden}#et-boot{position:fixed;inset:0;display:grid;place-items:center;color:#cfd3d8;font:500 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body>
+<div id="et-app"></div>
+<div id="et-boot">Loading…</div>
+<!-- The app's tour preview: the same player as a published tour, fed from the phone's storage. -->
+<script>window.EASYTOUR_TOUR = parent.__etPreviewTour; window.ET_BASE = "";</script>
+<script src="player/vendor/et-vendor.js"></script>
+<script src="player/player.js"></script>
+</body>
+</html>

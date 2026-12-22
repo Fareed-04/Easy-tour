@@ -328,7 +328,7 @@ async function addRoom() {
     { label: "Guided capture", note: "Recommended. Follow the dots; about 2 minutes.", value: "guided", icon: "camera" },
     { label: "Photos from your gallery", note: "2 or more photos taken turning on one spot.", value: "photos", icon: "photos" },
     { label: "A 360° photo", note: "From a 360 camera.", value: "pano", icon: "sphere" },
-    { label: "A 3D scan (.zip)", note: "From the 3D Model Anything iPhone app.", value: "scan", icon: "cube" },
+    { label: "Import a 3D scan", note: "Scan first in the 3D Model Anything app (iPhone Pro with LiDAR), then pick its .zip here.", value: "scan", icon: "cube" },
   ]);
   if (!how) return;
   if (how === "guided") return guided();

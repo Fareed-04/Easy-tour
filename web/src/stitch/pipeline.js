@@ -1,7 +1,7 @@
 // Photos -> 360 panorama, on the phone. Environment-agnostic: the caller
 // supplies decode(source, maxSide) -> {data (RGBA), width, height}.
 import { solve, placeGroups } from "./align.js";
-import { prepare, gains, render, fillUncovered } from "./render.js";
+import { autoTone, prepare, gains, render, fillUncovered } from "./render.js";
 import { mul, T, ypr, yawPitchOf } from "../geom.js";
 
 const WORK = 1400;           // long side used for matching
@@ -23,7 +23,7 @@ export async function stitchRoom(photos, { cv, decode, maxWidth = 6144, progress
   progress(2, "Reading photos");
   const work = [];
   for (let i = 0; i < n; i++) {
-    const img = await decode(photos[i].src, photos.every((p) => p.prior) ? 1000 : WORK);
+    const img = await decode(photos[i].src, photos.every((p) => p.prior) ? 720 : WORK);
     work.push({ gray: toGray(img), prior: photos[i].prior || null, w: img.width, h: img.height, natLong: img.naturalLong || Math.max(img.width, img.height) });
   }
   const long0 = Math.max(work[0].w, work[0].h);
@@ -77,6 +77,9 @@ export async function stitchRoom(photos, { cv, decode, maxWidth = 6144, progress
   for (let x = 0; x < win; x++) run += colReal[x];
   for (let x = 0; x < W; x++) { if (run > bestRun) { bestRun = run; bestX = x + win / 2; } run += colReal[(x + win) % W] - colReal[x]; }
   const bestYaw = (((bestX % W) / W - 0.5) * 360);
+  progress(93, "Setting the brightness");
+  const tone = autoTone(rgba, cover, W, H);
+  if (globalThis.ET_DEBUG) console.log("tone", JSON.stringify(tone));
   progress(94, "Continuing the walls");
   fillUncovered(rgba, cover, W, H);
   progress(99, "Saving");

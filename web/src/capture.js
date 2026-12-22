@@ -92,13 +92,29 @@ export async function openCapture(root, { onDone, onCancel, onShot = () => {} })
     R = deviceToCamera(e.alpha, e.beta, e.gamma);
   }
 
-  // motion permission (iPhone asks; Android just works)
-  try {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      const r = await DeviceOrientationEvent.requestPermission();
-      if (r !== "granted") toast("Without motion access, take the photos by hand and keep them overlapping.");
+  // iPhone only shows the motion prompt from a direct tap, so capture starts
+  // with one. Without motion access there are no dots and no level, so it
+  // matters more than anything else on this screen.
+  const needsAsk = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+  let motion = "granted";
+  if (needsAsk) {
+    motion = await new Promise((resolve) => {
+      const go = el("button", { class: "btn big" }, "Start");
+      const card = el("div", { class: "cap-start" },
+        el("h2", {}, "Stand in the middle of the room"),
+        el("p", {}, "Hold the phone upright at chest height. Turn on the spot, keeping the phone over the same point, and follow the dots."),
+        go,
+        el("small", {}, "Easy Tour will ask to use motion and the camera. Allow both: motion is what keeps the room level."));
+      wrap.append(card);
+      go.addEventListener("click", () => {
+        // must be the first thing in the tap handler, before any await
+        DeviceOrientationEvent.requestPermission().then((r) => { card.remove(); resolve(r); }, () => { card.remove(); resolve("error"); });
+      });
+    });
+    if (motion !== "granted") {
+      toast("Motion access was turned off, so there won't be dots. To fix it: close this tab, open the site again and tap Allow.");
     }
-  } catch (e) { /* not a user gesture: fall back */ }
+  }
   window.addEventListener("deviceorientation", onOrient);
 
   async function startCamera() {
@@ -153,7 +169,9 @@ export async function openCapture(root, { onDone, onCancel, onShot = () => {} })
 
   setTimeout(() => {
     if (!sensors && !stopped) {
-      hint.textContent = "No motion sensors here. Turn on the spot and tap the button for each photo, overlapping each by a third.";
+      hint.textContent = motion === "granted"
+        ? "No motion sensors here. Turn on the spot and tap the button for each photo, overlapping each by a third."
+        : "No motion access, so no dots. Turn on the spot and tap the button for each photo, overlapping each by a third.";
       count.textContent = `${shots.length} photos`;
     }
   }, 1500);

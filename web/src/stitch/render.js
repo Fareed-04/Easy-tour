@@ -155,7 +155,15 @@ export function gains(preps, Rs, fs) {
     }
   }
   const g = gaussSolve(A, b, n);
-  return g ? Array.from(g, (v) => Math.max(0.5, Math.min(2, v))) : new Array(n).fill(1);
+  if (!g) return new Array(n).fill(1);
+  // The overlap term is smallest when every gain shrinks, so with many
+  // overlapping photos the solve drifts darker. Only the ratios between
+  // photos matter: rescale so the average gain is 1 and the room keeps the
+  // brightness the camera exposed it at.
+  let lg = 0; for (let i = 0; i < n; i++) lg += Math.log(Math.max(1e-3, g[i]));
+  const k = Math.exp(-lg / n);
+  if (globalThis.ET_DEBUG) console.log("gains raw", Array.from(g, (v) => v.toFixed(2)).join(" "), "rescale", k.toFixed(2));
+  return Array.from(g, (v) => Math.max(0.5, Math.min(2, v * k)));
 }
 
 function gaussSolve(A, b, n) {
@@ -341,4 +349,30 @@ function pushPull(img, wt, w, h) {
     }
   }
   return out;
+}
+
+// Auto exposure for the finished room. Live camera frames are flatter and
+// darker than the phone's own photos (no Smart HDR), so lift the room the
+// way the Camera app would: bring the brightest real highlights near white,
+// then raise the mid-tones toward a normal room brightness. One curve for
+// all three channels keeps the colours as shot. Only brightness changes.
+export function autoTone(rgba, cover, W, H) {
+  const hist = new Uint32Array(256);
+  let n = 0;
+  for (let i = 0, k = 0; i < cover.length; i += 7, k++) {
+    if (!cover[i]) continue;
+    const p = 4 * i;
+    hist[Math.round(0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2])]++; n++;
+  }
+  if (n < 1000) return { gain: 1, gamma: 1 };
+  const pct = (q) => { let c = 0; for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= q * n) return Math.max(1, v); } return 255; };
+  const p50 = pct(0.5), p995 = pct(0.995);
+  const gain = Math.max(1, Math.min(2.2, 240 / p995));
+  const mid = Math.min(0.95, (p50 * gain) / 255);
+  const gamma = Math.max(0.62, Math.min(1, Math.log(0.46) / Math.log(mid)));
+  if (gain === 1 && gamma === 1) return { gain, gamma };
+  const lut = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) lut[v] = Math.round(255 * Math.pow(Math.min(1, (v * gain) / 255), gamma));
+  for (let p = 0; p < rgba.length; p += 4) { rgba[p] = lut[rgba[p]]; rgba[p + 1] = lut[rgba[p + 1]]; rgba[p + 2] = lut[rgba[p + 2]]; }
+  return { gain, gamma, p50, p995 };
 }

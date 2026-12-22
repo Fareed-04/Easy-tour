@@ -142,6 +142,9 @@ export function solve(cv, images, fGuess, fKnownIn, progress = () => {}) {
       const ang = Math.acos(Math.max(-1, Math.min(1, dot([images[i].prior[2], images[i].prior[5], images[i].prior[8]], [images[j].prior[2], images[j].prior[5], images[j].prior[8]]))));
       if (ang > (diag(images[i]) + diag(images[j])) / 2 * 0.95) continue;
     }
+    // Many photos without sensors: try only near neighbours in shooting
+    // order (people turn one way), not every pair. Keeps 30 photos quick.
+    if (!priors && n > 8) { const d = Math.min(j - i, n - (j - i)); if (d > 3) continue; }
     cand.push([i, j]);
   }
   const matched = [];
@@ -153,7 +156,7 @@ export function solve(cv, images, fGuess, fKnownIn, progress = () => {}) {
   // Lens unknown (gallery photos without camera data): try a range of fields
   // of view on the best-matched pairs and keep the one most matches agree on.
   if (!fKnown && !lensSure && !priors && matched.length) {
-    const top = matched;
+    const top = matched.slice().sort((x, y) => y.m.length - x.m.length).slice(0, 8);
     let best = { f, score: -1 }, guessScore = 0, guessDiff = 1e9;
     for (let hv = 45; hv <= 125; hv += 5) {
       const fc = Math.max(images[0].gray.width, images[0].gray.height) / 2 / Math.tan(hv * Math.PI / 360);
